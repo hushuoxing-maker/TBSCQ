@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>图标 AI 提示词生成器 · 专业版</title>
+    <style>
+        :root {
+            --bg-deep: #06060c;
+            --bg-panel: #0b0b14;
+            --bg-card: #0f0f1a;
+            --bg-input: #111122;
+            --border: #1a1a30;
+            --border-active: #2a2a48;
+            --text: #d8dae5;
+            --text-secondary: #989bb0;
+            --accent: #5b8af7;
+            --accent-cyan: #3dd6d0;
+            --gold: #d4a853;
+            --green: #4ecb71;
+            --radius-sm: 6px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 14px;
+            --font: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'SF Pro Display', system-ui, sans-serif;
+            --font-mono: 'SF Mono', 'JetBrains Mono', 'Consolas', monospace;
+            --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            --panel-width: 272px;
+            --preview-width: 300px;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background: var(--bg-deep);
+            color: var(--text);
+            font-family: var(--font);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(91, 138, 247, 0.05) 0%, transparent 55%),
+                radial-gradient(ellipse at 25% 35%, rgba(61, 214, 208, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 75% 55%, rgba(139, 92, 246, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(212, 168, 83, 0.02) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        /* ============ 主容器 ============ */
+        .app-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 24px 48px;
+        }
+
+        /* ============ 头部 ============ */
+        .app-header {
+            text-align: center;
+            padding: 10px 0 6px;
+            margin-bottom: 6px;
+        }
+        .app-header .header-icon {
+            display: inline-block;
+            width: 36px;
+            height: 36px;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #5b8af7, #3dd6d0);
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(91, 138, 247, 0.3);
+        }
+        .app-header .header-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+        .app-header h1 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #e8eaf2;
+            letter-spacing: -0.02em;
+            margin: 0;
+        }
+        .app-header .subtitle {
+            font-size: 0.72rem;
+            color: #6b6e80;
+            letter-spacing: 0.04em;
+            margin-top: 2px;
+        }
+
+        /* ============ 顶部生成栏 ============ */
+        .generate-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px auto 18px;
+            max-width: 540px;
+            flex-wrap: wrap;
+        }
+        .generate-bar input {
+            flex: 1;
+            min-width: 180px;
+            max-width: 320px;
+            padding: 11px 16px;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            color: #e0e2f0;
+            font-family: var(--font);
+            font-size: 0.88rem;
+            letter-spacing: -0.01em;
+            outline: none;
+            transition: all var(--transition);
+        }
+        .generate-bar input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(91, 138, 247, 0.07);
+        }
+        .generate-bar input::placeholder {
+            color: #4a4d62;
+        }
+        .btn-generate {
+            padding: 11px 26px;
+            background: linear-gradient(135deg, #5b8af7 0%, #3dd6d0 100%);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 18px rgba(91, 138, 247, 0.35);
+            transition: all var(--transition);
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            font-family: var(--font);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-generate::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .btn-generate:hover {
+            box-shadow: 0 6px 24px rgba(91, 138, 247, 0.5);
+            transform: translateY(-1px);
+        }
+        .btn-generate:active {
+            transform: scale(0.96);
+            box-shadow: 0 2px 10px rgba(91, 138, 247, 0.3);
+        }
+
+        /* ============ 三栏对称布局 ============ */
+        .symmetry-layout {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            justify-content: center;
+            flex-wrap: nowrap;
+        }
+        @media (max-width: 960px) {
+            .symmetry-layout {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        .side-panel {
+            flex: 0 0 var(--panel-width);
+            width: var(--panel-width);
+            min-width: 240px;
+            max-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        @media (max-width: 960px) {
+            .side-panel {
+                flex: 1 1 260px;
+                width: auto;
+                min-width: 240px;
+                max-width: 100%;
+            }
+        }
+        .center-preview {
+            flex: 0 0 var(--preview-width);
+            width: var(--preview-width);
+            min-width: 260px;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-self: stretch;
+        }
+        @media (max-width: 960px) {
+            .center-preview {
+                flex: 1 1 280px;
+                width: auto;
+                min-width: 240px;
+                max-width: 400px;
+                order: -1;
+            }
+        }
+
+        /* ============ 面板区块 ============ */
+        .panel-block {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 12px 13px;
+            transition: border-color var(--transition);
+            position: relative;
+        }
+        .panel-block:hover {
+            border-color: var(--border-active);
+        }
+        .block-label {
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #7e82a0;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            line-height: 1;
+        }
+        .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot.blue {
+            background: #5b8af7;
+            box-shadow: 0 0 6px rgba(91, 138, 247, 0.5);
+        }
+        .dot.purple {
+            background: #8b5cf6;
+            box-shadow: 0 0 6px rgba(139, 92, 246, 0.5);
+        }
+        .dot.gold {
+            background: #d4a853;
+            box-shadow: 0 0 6px rgba(212, 168, 83, 0.5);
+        }
+        .dot.cyan {
+            background: #3dd6d0;
+            box-shadow: 0 0 6px rgba(61, 214, 208, 0.5);
+        }
+        .dot.pink {
+            background: #f472b6;
+            box-shadow: 0 0 6px rgba(244, 114, 182, 0.5);
+        }
+        .dot.orange {
+            background: #ff9f43;
+            box-shadow: 0 0 6px rgba(255, 159, 67, 0.5);
+        }
+        .dot.red {
+            background: #ff6b6b;
+            box-shadow: 0 0 6px rgba(255, 107, 107, 0.5);
+        }
+        .dot.lavender {
+            background: #a29bfe;
+            box-shadow: 0 0 6px rgba(162, 155, 254, 0.5);
+        }
+        .dot.coral {
+            background: #e17055;
+            box-shadow: 0 0 6px rgba(225, 112, 85, 0.5);
+        }
+        .dot.rose {
+            background: #fd79a8;
+            box-shadow: 0 0 6px rgba(253, 121, 168, 0.5);
+        }
+
+        /* 按钮网格 */
+        .btn-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .sel-btn {
+            padding: 4px 8px;
+            font-size: 0.62rem;
+            font-weight: 500;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #0e0e1c;
+            color: #8b8fa3;
+            border: 1px solid #1d1d34;
+            transition: all var(--transition);
+            white-space: nowrap;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            letter-spacing: 0.01em;
+            font-family: var(--font);
+            line-height: 1.3;
+        }
+        .sel-btn:hover {
+            border-color: #35355a;
+            color: #bcc0d0;
+            background: #13132a;
+        }
+        .sel-btn.active {
+            border-color: var(--accent);
+            color: #fff;
+            background: #181d36;
+            box-shadow: 0 0 7px rgba(91, 138, 247, 0.25);
+            font-weight: 600;
+        }
+        .sel-btn.multi-select.active {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 7px rgba(61, 214, 208, 0.25);
+        }
+        .sel-btn .mini-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: transparent;
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+        .sel-btn.active .mini-dot {
+            background: var(--accent);
+            box-shadow: 0 0 5px rgba(91, 138, 247, 0.6);
+        }
+        .sel-btn.multi-select.active .mini-dot {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 5px rgba(61, 214, 208, 0.6);
+        }
+
+        /* 子标签 */
+        .sub-label-row {
+            font-size: 0.58rem;
+            color: #5a5d70;
+            letter-spacing: 0.05em;
+            margin: 5px 0 3px;
+            padding-left: 1px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* ============ 图标网格预览 ============ */
+        .icon-grid-wrap {
+            background: #04040e;
+            border-radius: var(--radius-xl);
+            padding: 22px 12px 16px;
+            border: 1px solid #12122a;
+            position: relative;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .icon-grid-inner {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            max-width: 250px;
+            margin: 0 auto;
+            gap: 0px;
+            position: relative;
+        }
+        .icon-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 4px;
+            border-radius: 3px;
+            transition: background 0.2s;
+            cursor: default;
+            position: relative;
+        }
+        .icon-cell:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .icon-cell svg {
+            width: 28px;
+            height: 28px;
+            stroke: #c8cce0;
+            transition: transform 0.2s;
+        }
+        .icon-cell:hover svg {
+            transform: scale(1.08);
+        }
+        .grid-crosshair {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(255, 255, 255, 0.018);
+        }
+        .grid-crosshair.h1 {
+            top: 33.33%;
+            left: 2%;
+            right: 2%;
+            height: 1px;
+        }
+        .grid-crosshair.h2 {
+            top: 66.66%;
+            left: 2%;
+            right: 2%;
+            height: 1px;
+        }
+        .grid-crosshair.v1 {
+            left: 33.33%;
+            top: 2%;
+            bottom: 2%;
+            width: 1px;
+        }
+        .grid-crosshair.v2 {
+            left: 66.66%;
+            top: 2%;
+            bottom: 2%;
+            width: 1px;
+        }
+        .grid-caption {
+            text-align: center;
+            font-size: 0.56rem;
+            color: rgba(255, 255, 255, 0.16);
+            margin-top: 10px;
+            letter-spacing: 0.06em;
+            font-family: var(--font-mono);
+        }
+
+        /* ============ 结果区域 ============ */
+        .results-section {
+            margin-top: 20px;
+            max-width: 1060px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .results-header h2 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #d0d4e8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+        }
+        .results-header .count-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            border-radius: 13px;
+            background: rgba(91, 138, 247, 0.12);
+            color: #8aafff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0 8px;
+        }
+        .btn-copy-all {
+            background: transparent;
+            border: 1.5px solid rgba(61, 214, 208, 0.35);
+            color: var(--accent-cyan);
+            padding: 7px 16px;
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 0.74rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            letter-spacing: 0.02em;
+            font-family: var(--font);
+            white-space: nowrap;
+        }
+        .btn-copy-all:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(61, 214, 208, 0.06);
+            box-shadow: 0 0 16px rgba(61, 214, 208, 0.18);
+        }
+        .prompts-grid-20 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+        }
+        @media (max-width: 700px) {
+            .prompts-grid-20 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .prompt-card-mini {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            transition: all var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+        .prompt-card-mini:hover {
+            border-color: #35355a;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+        }
+        .prompt-card-mini .card-top-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .prompt-card-mini .card-num {
+            color: #5b8af7;
+            font-weight: 700;
+            font-size: 0.66rem;
+            font-family: var(--font-mono);
+            background: rgba(91, 138, 247, 0.08);
+            padding: 2px 7px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .prompt-card-mini .card-tag {
+            color: #6b6e80;
+            font-size: 0.6rem;
+            letter-spacing: 0.02em;
+        }
+        .mini-text {
+            font-size: 0.68rem;
+            color: #b0b5c8;
+            line-height: 1.55;
+            word-break: break-word;
+            margin-bottom: 6px;
+        }
+        .mini-copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: transparent;
+            border: 1px solid #25253e;
+            color: #8286a0;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.64rem;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font);
+            letter-spacing: 0.01em;
+        }
+        .mini-copy-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(91, 138, 247, 0.04);
+        }
+        .mini-copy-btn.copied-state {
+            border-color: #4ecb71 !important;
+            color: #4ecb71 !important;
+            background: rgba(78, 203, 113, 0.06) !important;
+        }
+
+        /* ============ Toast ============ */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(120px);
+            background: #1a1a30;
+            color: #e0e4f0;
+            padding: 10px 22px;
+            border-radius: 24px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            z-index: 999;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            letter-spacing: 0.02em;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ============ 响应式微调 ============ */
+        @media (max-width: 960px) {
+            .symmetry-layout {
+                gap: 10px;
+            }
+            .side-panel {
+                gap: 8px;
+            }
+            .center-preview {
+                gap: 8px;
+                max-width: 100%;
+            }
+            .panel-block {
+                padding: 10px 11px;
+                border-radius: 10px;
+            }
+            .sel-btn {
+                padding: 4px 7px;
+                font-size: 0.6rem;
+            }
+            .icon-grid-inner {
+                max-width: 210px;
+            }
+            .icon-cell svg {
+                width: 24px;
+                height: 24px;
+            }
+            .icon-cell {
+                padding: 10px 3px;
+            }
+            .generate-bar {
+                max-width: 100%;
+                gap: 8px;
+            }
+            .generate-bar input {
+                max-width: 220px;
+                font-size: 0.82rem;
+            }
+            .btn-generate {
+                padding: 10px 20px;
+                font-size: 0.8rem;
+            }
+            .app-header h1 {
+                font-size: 1.25rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 10px 8px 32px;
+            }
+            .generate-bar {
+                flex-direction: column;
+                gap: 6px;
+            }
+            .generate-bar input {
+                max-width: 100%;
+                width: 100%;
+            }
+            .btn-generate {
+                width: 100%;
+                text-align: center;
+                justify-content: center;
+            }
+            .side-panel {
+                min-width: 0;
+                flex: 1 1 100%;
+            }
+            .center-preview {
+                min-width: 0;
+                flex: 1 1 100%;
+            }
+            .icon-grid-inner {
+                max-width: 180px;
+            }
+            .icon-cell svg {
+                width: 20px;
+                height: 20px;
+            }
+            .sel-btn {
+                font-size: 0.58rem;
+                padding: 3px 6px;
+            }
+            .prompt-card-mini {
+                padding: 9px 10px;
+            }
+            .mini-text {
+                font-size: 0.64rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ============ 头部 ============ -->
+        <header class="app-header">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <polyline points="8 12 11 15 16 9"/>
+                </svg>
+            </div>
+            <h1>图标 AI 提示词生成器</h1>
+            <p class="subtitle">专业版 · 九维参数控制 · 20组词语完全去重</p>
+        </header>
+
+        <!-- ============ 顶部生成栏 ============ -->
+        <div class="generate-bar">
+            <input type="text" id="iconNameInput" value="设置" placeholder="输入图标名称，如：设置、搜索、用户..." autocomplete="off">
+            <button class="btn-generate" id="generateBtn">⚡ 生成20组</button>
+        </div>
+
+        <!-- ============ 三栏对称布局 ============ -->
+        <div class="symmetry-layout">
+            <!-- 左侧面板 -->
+            <div class="side-panel" id="leftPanel">
+                <!-- 图标功能类别 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot blue"></span>图标功能类别</div>
+                    <div class="btn-grid" data-group="iconCategory">
+                        <button class="sel-btn active" data-val="基础操作图标"><span class="mini-dot"></span>基础操作</button>
+                        <button class="sel-btn" data-val="导航图标"><span class="mini-dot"></span>导航</button>
+                        <button class="sel-btn" data-val="用户系统图标"><span class="mini-dot"></span>用户系统</button>
+                        <button class="sel-btn" data-val="社交互动图标"><span class="mini-dot"></span>社交互动</button>
+                        <button class="sel-btn" data-val="媒体播放图标"><span class="mini-dot"></span>媒体播放</button>
+                        <button class="sel-btn" data-val="文件办公图标"><span class="mini-dot"></span>文件办公</button>
+                        <button class="sel-btn" data-val="电商购物图标"><span class="mini-dot"></span>电商购物</button>
+                        <button class="sel-btn" data-val="金融理财图标"><span class="mini-dot"></span>金融理财</button>
+                        <button class="sel-btn" data-val="AI科技图标"><span class="mini-dot"></span>AI科技</button>
+                        <button class="sel-btn" data-val="数据分析图标"><span class="mini-dot"></span>数据分析</button>
+                        <button class="sel-btn" data-val="状态反馈图标"><span class="mini-dot"></span>状态反馈</button>
+                        <button class="sel-btn" data-val="安全系统图标"><span class="mini-dot"></span>安全系统</button>
+                        <button class="sel-btn" data-val="地图交通图标"><span class="mini-dot"></span>地图交通</button>
+                        <button class="sel-btn" data-val="智能家居图标"><span class="mini-dot"></span>智能家居</button>
+                        <button class="sel-btn" data-val="医疗健康图标"><span class="mini-dot"></span>医疗健康</button>
+                        <button class="sel-btn" data-val="教育学习图标"><span class="mini-dot"></span>教育学习</button>
+                        <button class="sel-btn" data-val="游戏电竞图标"><span class="mini-dot"></span>游戏电竞</button>
+                        <button class="sel-btn" data-val="品牌营销图标"><span class="mini-dot"></span>品牌营销</button>
+                        <button class="sel-btn" data-val="节日活动图标"><span class="mini-dot"></span>节日活动</button>
+                        <button class="sel-btn" data-val="天气环境图标"><span class="mini-dot"></span>天气环境</button>
+                    </div>
+                </div>
+                <!-- UI视觉风格 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot purple"></span>UI视觉风格</div>
+                    <div class="btn-grid" data-group="styleSystem">
+                        <button class="sel-btn active" data-val="极简线性风格"><span class="mini-dot"></span>极简线性</button>
+                        <button class="sel-btn" data-val="扁平化风格"><span class="mini-dot"></span>扁平化</button>
+                        <button class="sel-btn" data-val="微立体风格"><span class="mini-dot"></span>微立体</button>
+                        <button class="sel-btn" data-val="3D拟物风格"><span class="mini-dot"></span>3D拟物</button>
+                        <button class="sel-btn" data-val="玻璃拟态"><span class="mini-dot"></span>玻璃拟态</button>
+                        <button class="sel-btn" data-val="新拟态"><span class="mini-dot"></span>新拟态</button>
+                        <button class="sel-btn" data-val="科幻未来风"><span class="mini-dot"></span>科幻未来</button>
+                        <button class="sel-btn" data-val="卡通IP风格"><span class="mini-dot"></span>卡通IP</button>
+                        <button class="sel-btn" data-val="高奢极简风"><span class="mini-dot"></span>高奢极简</button>
+                    </div>
+                </div>
+                <!-- UI材质系统 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot gold"></span>UI材质系统</div>
+                    <div class="btn-grid" data-group="materialSystem">
+                        <button class="sel-btn active" data-val="纯色矢量材质"><span class="mini-dot"></span>纯色矢量</button>
+                        <button class="sel-btn" data-val="金属材质"><span class="mini-dot"></span>金属</button>
+                        <button class="sel-btn" data-val="玻璃材质"><span class="mini-dot"></span>玻璃</button>
+                        <button class="sel-btn" data-val="液态材质"><span class="mini-dot"></span>液态</button>
+                        <button class="sel-btn" data-val="发光材质"><span class="mini-dot"></span>发光</button>
+                        <button class="sel-btn" data-val="亚克力材质"><span class="mini-dot"></span>亚克力</button>
+                        <button class="sel-btn" data-val="水晶材质"><span class="mini-dot"></span>水晶</button>
+                        <button class="sel-btn" data-val="木质材质"><span class="mini-dot"></span>木质</button>
+                        <button class="sel-btn" data-val="石材材质"><span class="mini-dot"></span>石材</button>
+                        <button class="sel-btn" data-val="毛绒材质"><span class="mini-dot"></span>毛绒</button>
+                    </div>
+                </div>
+                <!-- UI颜色系统 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot cyan"></span>UI颜色系统</div>
+                    <div class="btn-grid" data-group="colorSystem">
+                        <button class="sel-btn active" data-val="科技色系"><span class="mini-dot"></span>科技</button>
+                        <button class="sel-btn" data-val="高奢色系"><span class="mini-dot"></span>高奢</button>
+                        <button class="sel-btn" data-val="医疗色系"><span class="mini-dot"></span>医疗</button>
+                        <button class="sel-btn" data-val="电商色系"><span class="mini-dot"></span>电商</button>
+                        <button class="sel-btn" data-val="女性色系"><span class="mini-dot"></span>女性</button>
+                        <button class="sel-btn" data-val="游戏色系"><span class="mini-dot"></span>游戏</button>
+                        <button class="sel-btn" data-val="自然色系"><span class="mini-dot"></span>自然</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中央预览区 -->
+            <div class="center-preview" id="centerPreview">
+                <div class="icon-grid-wrap">
+                    <div class="icon-grid-inner" id="iconGrid">
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 1v2.2M12 20.8V23M3.5 12H1M23 12h-2.5M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3a2.6 2.6 0 1 1 3.7 3.7L7.5 20l-3.8 1 1-3.8Z"/><line x1="14.5" y1="5.5" x2="18.5" y2="9.5"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6.5"/><line x1="14.5" y1="14.5" x2="21" y2="21"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.2 3.6-7.5 8-7.5s8 3.3 8 7.5"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="#3dd6d0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="12" rx="2.5"/><path d="M7 10V6.5a5 5 0 0 1 10 0V10"/><circle cx="12" cy="16" r="1.2"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.2 8.5 22 9.5 17 14.2 18.5 21 12 17.5 5.5 21 7 14.2 2 9.5 8.8 8.5"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+                        <div class="icon-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5.5" width="20" height="14" rx="2.8"/><circle cx="12" cy="12.5" r="3.8"/><circle cx="18" cy="8" r="1.1" fill="#5b8af7" stroke="none"/></svg></div>
+                        <div class="grid-crosshair h1"></div>
+                        <div class="grid-crosshair h2"></div>
+                        <div class="grid-crosshair v1"></div>
+                        <div class="grid-crosshair v2"></div>
+                    </div>
+                    <div class="grid-caption">3×3 ICON GRID · 黑色背景</div>
+                </div>
+            </div>
+
+            <!-- 右侧面板 -->
+            <div class="side-panel" id="rightPanel">
+                <!-- UI光影系统 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot pink"></span>UI光影系统</div>
+                    <div class="btn-grid" data-group="lightSystem">
+                        <button class="sel-btn active" data-val="顶光系统"><span class="mini-dot"></span>顶光</button>
+                        <button class="sel-btn" data-val="边缘光系统"><span class="mini-dot"></span>边缘光</button>
+                        <button class="sel-btn" data-val="环境光系统"><span class="mini-dot"></span>环境光</button>
+                        <button class="sel-btn" data-val="霓虹光系统"><span class="mini-dot"></span>霓虹光</button>
+                        <button class="sel-btn" data-val="柔光系统"><span class="mini-dot"></span>柔光</button>
+                        <button class="sel-btn" data-val="冷光系统"><span class="mini-dot"></span>冷光</button>
+                        <button class="sel-btn" data-val="电影光系统"><span class="mini-dot"></span>电影光</button>
+                    </div>
+                </div>
+                <!-- UI结构系统 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot orange"></span>UI结构系统</div>
+                    <div class="btn-grid" data-group="structureSystem">
+                        <button class="sel-btn active" data-val="线宽系统"><span class="mini-dot"></span>线宽</button>
+                        <button class="sel-btn" data-val="圆角系统"><span class="mini-dot"></span>圆角</button>
+                        <button class="sel-btn" data-val="留白系统"><span class="mini-dot"></span>留白</button>
+                        <button class="sel-btn" data-val="网格系统"><span class="mini-dot"></span>网格</button>
+                        <button class="sel-btn" data-val="对称系统"><span class="mini-dot"></span>对称</button>
+                        <button class="sel-btn" data-val="几何系统"><span class="mini-dot"></span>几何</button>
+                        <button class="sel-btn" data-val="黄金比例系统"><span class="mini-dot"></span>黄金比例</button>
+                    </div>
+                </div>
+                <!-- UI动效系统 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot red"></span>UI动效系统 <span style="font-weight:400;color:#5a5d70;font-size:0.55rem;">多选</span></div>
+                    <div class="btn-grid" data-group="animSystem" data-multi="true">
+                        <button class="sel-btn multi-select" data-val="呼吸动画"><span class="mini-dot"></span>呼吸</button>
+                        <button class="sel-btn multi-select" data-val="粒子动画"><span class="mini-dot"></span>粒子</button>
+                        <button class="sel-btn multi-select" data-val="发光动画"><span class="mini-dot"></span>发光</button>
+                        <button class="sel-btn multi-select" data-val="AI扫描动画"><span class="mini-dot"></span>AI扫描</button>
+                        <button class="sel-btn multi-select" data-val="液态变形动画"><span class="mini-dot"></span>液态变形</button>
+                        <button class="sel-btn multi-select" data-val="旋转动画"><span class="mini-dot"></span>旋转</button>
+                        <button class="sel-btn multi-select" data-val="Hover反馈动画"><span class="mini-dot"></span>Hover</button>
+                    </div>
+                </div>
+                <!-- UI平台适配 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot lavender"></span>UI平台适配</div>
+                    <div class="btn-grid" data-group="platformSystem">
+                        <button class="sel-btn active" data-val="iOS适配"><span class="mini-dot"></span>iOS</button>
+                        <button class="sel-btn" data-val="Android适配"><span class="mini-dot"></span>Android</button>
+                        <button class="sel-btn" data-val="Web适配"><span class="mini-dot"></span>Web</button>
+                        <button class="sel-btn" data-val="鸿蒙适配"><span class="mini-dot"></span>鸿蒙</button>
+                        <button class="sel-btn" data-val="小程序适配"><span class="mini-dot"></span>小程序</button>
+                        <button class="sel-btn" data-val="深色模式适配"><span class="mini-dot"></span>深色模式</button>
+                        <button class="sel-btn" data-val="浅色模式适配"><span class="mini-dot"></span>浅色模式</button>
+                    </div>
+                </div>
+                <!-- UI商业等级 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot coral"></span>UI商业等级</div>
+                    <div class="btn-grid" data-group="businessLevel">
+                        <button class="sel-btn active" data-val="L1功能图标"><span class="mini-dot"></span>L1功能</button>
+                        <button class="sel-btn" data-val="L2商业图标"><span class="mini-dot"></span>L2商业</button>
+                        <button class="sel-btn" data-val="L3品牌图标"><span class="mini-dot"></span>L3品牌</button>
+                        <button class="sel-btn" data-val="L4高级视觉图标"><span class="mini-dot"></span>L4高级视觉</button>
+                        <button class="sel-btn" data-val="L5超级品牌图标"><span class="mini-dot"></span>L5超级品牌</button>
+                    </div>
+                </div>
+                <!-- UI尺寸系统 -->
+                <div class="panel-block">
+                    <div class="block-label"><span class="dot rose"></span>UI尺寸系统</div>
+                    <div class="btn-grid" data-group="sizeSystem">
+                        <button class="sel-btn" data-val="16×16"><span class="mini-dot"></span>16</button>
+                        <button class="sel-btn" data-val="20×20"><span class="mini-dot"></span>20</button>
+                        <button class="sel-btn active" data-val="24×24"><span class="mini-dot"></span>24</button>
+                        <button class="sel-btn" data-val="32×32"><span class="mini-dot"></span>32</button>
+                        <button class="sel-btn" data-val="48×48"><span class="mini-dot"></span>48</button>
+                        <button class="sel-btn" data-val="64×64"><span class="mini-dot"></span>64</button>
+                        <button class="sel-btn" data-val="128×128"><span class="mini-dot"></span>128</button>
+                        <button class="sel-btn" data-val="256×256"><span class="mini-dot"></span>256</button>
+                        <button class="sel-btn" data-val="512×512"><span class="mini-dot"></span>512</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ 结果区域 ============ -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2><span class="count-pill">20</span> AI 绘画提示词输出</h2>
+                <button class="btn-copy-all" id="copyAllBtn">📋 复制全部20组</button>
+            </div>
+            <div class="prompts-grid-20" id="promptsGrid20">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"><span id="toastMsg">✅ 已复制到剪贴板</span></div>
+
+    <script>
+        (function() {
+            // ============ 状态 ============
+            const state = {
+                iconName: '设置',
+                iconCategory: '基础操作图标',
+                styleSystem: '极简线性风格',
+                materialSystem: '纯色矢量材质',
+                colorSystem: '科技色系',
+                lightSystem: '顶光系统',
+                structureSystem: '线宽系统',
+                animSystems: [],
+                platformSystem: 'iOS适配',
+                businessLevel: 'L1功能图标',
+                sizeSystem: '24×24'
+            };
+
+            // ============ 颜色映射 ============
+            function getColorInfo() {
+                const map = {
+                    '科技色系': { name: '科技蓝', hex: '#5b8af7' },
+                    '高奢色系': { name: '香槟金', hex: '#d4a853' },
+                    '医疗色系': { name: '薄荷绿', hex: '#4ecb71' },
+                    '电商色系': { name: '珊瑚橙', hex: '#ff6b6b' },
+                    '女性色系': { name: '玫瑰粉', hex: '#f472b6' },
+                    '游戏色系': { name: '电竞紫', hex: '#8b5cf6' },
+                    '自然色系': { name: '自然绿', hex: '#6ab04c' }
+                };
+                return map[state.colorSystem] || { name: '品牌色', hex: '#5b8af7' };
+            }
+
+            // ============ 20组完全去重变体 ============
+            const uniqueVariants = [
+                { id: 1, angle: '至纯单色', scene: '极简工具型APP', detail: '轮廓精确无冗余', lineDesc: '纯白均匀单线',
+                    materialMod: '', animKey: '静态精致' },
+                { id: 2, angle: '品牌微光', scene: 'SaaS效率平台', detail: '节点微光点缀', lineDesc: '主白辅以品牌色细节点',
+                    materialMod: '', animKey: '呼吸微动' },
+                { id: 3, angle: '双色流变', scene: '智能家居控制面板', detail: '白到淡彩自然过渡', lineDesc: '纯白向浅色渐变线条',
+                    materialMod: '', animKey: '缩放反馈' },
+                { id: 4, angle: '纤丝轻描', scene: '高端阅读应用', detail: '1.1px超细描边', lineDesc: '极细丝线质感',
+                    materialMod: '', animKey: '悬停微亮' },
+                { id: 5, angle: '厚润粗线', scene: '企业数据后台', detail: '2.2px稳重描边', lineDesc: '加粗实心线条',
+                    materialMod: '', animKey: '粒子缓动' },
+                { id: 6, angle: '霓虹溢光', scene: '电竞游戏界面', detail: '外发光晕向外扩散', lineDesc: '霓虹发光管线条',
+                    materialMod: '发光材质', animKey: '发光动画' },
+                { id: 7, angle: '磨砂柔晕', scene: '生活方式天气应用', detail: '边缘柔光散射模糊', lineDesc: '磨砂质感描边',
+                    materialMod: '磨砂材质', animKey: '呼吸动画' },
+                { id: 8, angle: '拉丝金属', scene: '高端品牌产品页', detail: '金属丝纹沿线条走向', lineDesc: '拉丝金属光泽线条',
+                    materialMod: '拉丝金属材质', animKey: '悬停反馈' },
+                { id: 9, angle: '镜面折光', scene: '金融仪表数据大屏', detail: '转折处高光精准反射', lineDesc: '镜面高亮金属线条',
+                    materialMod: '镜面金属材质', animKey: '缩放反馈' },
+                { id: 10, angle: '玻璃透景', scene: 'visionOS风格界面', detail: '半透明背景透光可见', lineDesc: '玻璃拟态半透线条',
+                    materialMod: '玻璃材质', animKey: '液态变形' },
+                { id: 11, angle: '水晶折彩', scene: '珠宝电商展示页', detail: '多角度棱镜折射彩光', lineDesc: '水晶透明折光线条',
+                    materialMod: '水晶材质', animKey: '发光动画' },
+                { id: 12, angle: '液态流金', scene: '音乐可视化播放器', detail: '圆润无尖角流动形态', lineDesc: '液态金属流体线条',
+                    materialMod: '液态材质', animKey: '液态变形动画' },
+                { id: 13, angle: '粒子光缀', scene: 'AI智能工具界面', detail: '微小光点沿路径游走', lineDesc: '能量光粒子组成线条',
+                    materialMod: '能量粒子材质', animKey: '粒子动画' },
+                { id: 14, angle: '陶瓷温釉', scene: '家居艺术展示APP', detail: '温润釉面柔和高光', lineDesc: '陶瓷质感描边线条',
+                    materialMod: '陶瓷材质', animKey: '呼吸动画' },
+                { id: 15, angle: '亚克力透亮', scene: '现代风格UI组件', detail: '透光微亮边缘清晰', lineDesc: '亚克力透光质感线条',
+                    materialMod: '亚克力材质', animKey: '悬停反馈' },
+                { id: 16, angle: '深空灰砂', scene: '专业摄影后期软件', detail: '微喷砂哑光表面', lineDesc: '深空灰金属哑光线条',
+                    materialMod: '深空灰金属材质', animKey: '旋转动画' },
+                { id: 17, angle: '钛金内敛', scene: '会员专属尊享界面', detail: '克制而高级的温润金光', lineDesc: '钛金色低调光泽线条',
+                    materialMod: '钛金材质', animKey: '缩放反馈' },
+                { id: 18, angle: 'AI扫描光轨', scene: '智能扫描识别应用', detail: '一道光弧沿轮廓巡扫', lineDesc: '纯白线条配合扫描光效',
+                    materialMod: '', animKey: 'AI扫描动画' },
+                { id: 19, angle: '全息幻影', scene: '科幻主题未来界面', detail: '半透明蓝白轻微抖动', lineDesc: '全息投影虚化线条',
+                    materialMod: '全息材质', animKey: '粒子动画' },
+                { id: 20, angle: '高奢留白', scene: '奢侈品牌专属APP', detail: '极细金线大面积留白', lineDesc: '极细金色线条',
+                    materialMod: '纯金材质', animKey: '呼吸动画' }
+            ];
+
+            // ============ 构建单条提示词 ============
+            function buildUniquePrompt(iconName, variant) {
+                const color = getColorInfo();
+                const mat = state.materialSystem !== '纯色矢量材质' ? state.materialSystem : '';
+                const light = state.lightSystem;
+                const structure = state.structureSystem;
+                const platform = state.platformSystem;
+                const business = state.businessLevel;
+                const lineDesc = variant.lineDesc;
+                const materialMod = variant.materialMod || mat;
+                const animKey = variant.animKey;
+                const scene = variant.scene;
+                const detail = variant.detail;
+                const angle = variant.angle;
+                let colorDesc = lineDesc;
+                if (materialMod && materialMod.length > 0) {
+                    colorDesc = materialMod + '·' + lineDesc;
+                }
+                if (color.name !== '品牌色' && !colorDesc.includes(color.name)) {
+                    colorDesc = colorDesc.replace('纯白', color.name + '白');
+                }
+                const finalAnim = state.animSystems.length > 0 ? state.animSystems.join('、') : animKey;
+                return `你帮我出选题的图标是一个【${iconName}】${state.iconCategory}，` +
+                    `以${colorDesc}勾勒，` +
+                    `风格${state.styleSystem}·${angle}，` +
+                    `${detail}，` +
+                    `常用于${scene}，` +
+                    `光影采用${light}，` +
+                    `结构遵循${structure}，` +
+                    `动效支持${finalAnim}，` +
+                    `平台适配${platform}，` +
+                    `商业等级${business}，` +
+                    `尺寸${state.sizeSystem}，` +
+                    `1张图有9个图标，每个图标都不一样，一排三个，一共三排，黑色背景，` +
+                    `整体统一协调，精致轻量。`;
+            }
+
+            function generateAllUnique() {
+                return uniqueVariants.map(v => ({
+                    id: v.id,
+                    angle: v.angle,
+                    text: buildUniquePrompt(state.iconName, v)
+                }));
+            }
+
+            // ============ 安全复制 (兼容降级) ============
+            function copyTextToClipboard(text) {
+                return new Promise((resolve, reject) => {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(resolve).catch(() => fallbackCopy(text,
+                            resolve, reject));
+                    } else {
+                        fallbackCopy(text, resolve, reject);
+                    }
+                });
+            }
+
+            function fallbackCopy(text, resolve, reject) {
+                try {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    textarea.style.top = '-9999px';
+                    document.body.appendChild(textarea);
+                    textarea.focus();
+                    textarea.select();
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    if (successful) resolve();
+                    else reject(new Error('execCommand failed'));
+                } catch (err) { reject(err); }
+            }
+
+            function showToast(msg) {
+                const t = document.getElementById('toast');
+                document.getElementById('toastMsg').textContent = msg;
+                t.classList.add('show');
+                clearTimeout(t._timeout);
+                t._timeout = setTimeout(() => t.classList.remove('show'), 2000);
+            }
+
+            // ============ 渲染提示词 ============
+            const grid20 = document.getElementById('promptsGrid20');
+
+            function renderPrompts() {
+                const prompts = generateAllUnique();
+                grid20.innerHTML = '';
+                prompts.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'prompt-card-mini';
+                    card.innerHTML = `
+                        <div class="card-top-row">
+                            <span class="card-num">#${p.id}</span>
+                            <span class="card-tag">${p.angle}</span>
+                        </div>
+                        <div class="mini-text">${p.text}</div>
+                        <button class="mini-copy-btn">📋 复制</button>
+                    `;
+                    const btn = card.querySelector('.mini-copy-btn');
+                    btn.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        try {
+                            await copyTextToClipboard(p.text);
+                            btn.textContent = '✓ 已复制';
+                            btn.classList.add('copied-state');
+                            showToast('✅ 已复制到剪贴板');
+                            setTimeout(() => {
+                                btn.textContent = '📋 复制';
+                                btn.classList.remove('copied-state');
+                            }, 1500);
+                        } catch { showToast('⚠ 复制失败，请手动复制'); }
+                    });
+                    card.addEventListener('click', () => {
+                        copyTextToClipboard(p.text).then(() => showToast('✅ 已复制')).catch(() => showToast(
+                            '⚠ 复制失败'));
+                    });
+                    grid20.appendChild(card);
+                });
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // ============ 按钮交互绑定 ============
+            document.querySelectorAll('.btn-grid[data-group]').forEach(grid => {
+                const group = grid.dataset.group;
+                const multi = grid.dataset.multi === 'true';
+                grid.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.sel-btn');
+                    if (!btn) return;
+                    if (multi) {
+                        btn.classList.toggle('active');
+                        const actives = grid.querySelectorAll('.sel-btn.active');
+                        state.animSystems = Array.from(actives).map(b => b.dataset.val);
+                    } else {
+                        grid.querySelectorAll('.sel-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        const val = btn.dataset.val;
+                        switch (group) {
+                            case 'iconCategory':
+                                state.iconCategory = val;
+                                break;
+                            case 'styleSystem':
+                                state.styleSystem = val;
+                                break;
+                            case 'materialSystem':
+                                state.materialSystem = val;
+                                break;
+                            case 'colorSystem':
+                                state.colorSystem = val;
+                                break;
+                            case 'lightSystem':
+                                state.lightSystem = val;
+                                break;
+                            case 'structureSystem':
+                                state.structureSystem = val;
+                                break;
+                            case 'platformSystem':
+                                state.platformSystem = val;
+                                break;
+                            case 'businessLevel':
+                                state.businessLevel = val;
+                                break;
+                            case 'sizeSystem':
+                                state.sizeSystem = val;
+                                break;
+                        }
+                    }
+                });
+            });
+
+            // ============ 生成按钮 ============
+            document.getElementById('generateBtn').addEventListener('click', () => {
+                const input = document.getElementById('iconNameInput');
+                const name = input.value.trim();
+                if (!name) {
+                    showToast('⚠ 请输入图标名称');
+                    input.focus();
+                    return;
+                }
+                state.iconName = name;
+                renderPrompts();
+            });
+
+            document.getElementById('iconNameInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') document.getElementById('generateBtn').click();
+            });
+
+            // ============ 复制全部 ============
+            document.getElementById('copyAllBtn').addEventListener('click', async () => {
+                const all = generateAllUnique().map(p => `【第${p.id}组 · ${p.angle}】\n${p.text}`).join(
+                '\n\n---\n\n');
+                try {
+                    await copyTextToClipboard(all);
+                    showToast('✅ 已复制全部20组提示词');
+                } catch { showToast('⚠ 复制失败，请重试'); }
+            });
+
+            // ============ 初始化 ============
+            renderPrompts();
+            console.log('✅ 图标AI提示词生成器·专业版 已就绪');
+            console.log('   📐 左右对称布局 | 生成按钮置顶 | 20组词语完全去重 | 版式比例协调');
+        })();
+    </script>
+</body>
+</html>
